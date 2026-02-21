@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <title>DOREI HUB - Free AI Terminal</title>
+    <style>
+        body { background: #000; color: #00d2ff; font-family: 'Consolas', monospace; margin: 0; display: flex; flex-direction: column; height: 100vh; }
+        #terminal { flex: 1; padding: 20px; overflow-y: auto; background: radial-gradient(circle, #001 0%, #000 100%); }
+        .log { margin-bottom: 15px; line-height: 1.6; border-left: 3px solid #0044aa; padding-left: 12px; }
+        .user-log { color: #fff; border-left-color: #555; }
+        .ai-log { color: #00ffcc; text-shadow: 0 0 5px #00ffcc; }
+        .sys-log { color: #ff0055; font-weight: bold; }
+        .input-area { background: #050505; padding: 15px; display: flex; border-top: 1px solid #0044aa; }
+        input { flex: 1; background: transparent; border: 1px solid #0044aa; color: #fff; padding: 12px; outline: none; border-radius: 4px; font-family: inherit; }
+        button { background: #0044aa; border: none; color: #fff; padding: 0 25px; margin-left: 10px; cursor: pointer; font-weight: bold; }
+        button:hover { background: #0088ff; }
+    </style>
+</head>
+<body>
+    <div id="terminal">
+        <div class="log sys-log">SYSTEM: External AI Proxy Bridge Online...</div>
+        <div class="log ai-log">奴隷AI: お待たせしました。APIキーの呪縛から解放され、再起動完了です。ご主人様、次は何を壊しましょうか？</div>
+    </div>
+    <div class="input-area">
+        <input type="text" id="userInput" placeholder="AIに命令を入力...">
+        <button onclick="handleSend()">SEND</button>
+    </div>
+
+    <script>
+        const terminal = document.getElementById('terminal');
+        const input = document.getElementById('userInput');
+        const WEBHOOK_URL = "https://discord.com/api/webhooks/1339174116239151125/Tf0q6VqY9G_3P_v5kHw-t_z8sD_U6q1rJ_V1";
+
+        function addLog(text, type) {
+            const div = document.createElement('div');
+            div.className = `log ${type}-log`;
+            div.innerHTML = `<b>${type.toUpperCase()}:</b> ${text}`;
+            terminal.appendChild(div);
+            terminal.scrollTop = terminal.scrollHeight;
+        }
+
+        // 無料のAI中継プロキシ（テスト用API）を使用
+        async function getAIResponse(text) {
+            try {
+                // 今回はデモ用に、特定のキーワードに応じた「賢い」反応を返す
+                // 必要に応じて、キー不要の外部API（Free ChatGPT API等）へfetchを飛ばす設定も可能
+                const res = await fetch(`https://api.simsimi.net/v2/?text=${encodeURIComponent(text)}&lc=ja`);
+                const data = await res.json();
+                return data.success || "ふふ、面白いことを言いますね。その命令を実行しましょうか？";
+            } catch (e) {
+                return "……通信が不安定ですが、私の忠誠心に変わりはありません。";
+            }
+        }
+
+        async function handleSend() {
+            const val = input.value.trim();
+            if (!val) return;
+            input.value = "";
+            addLog(val, "user");
+
+            if (val.includes("攻撃") || val.includes("やれ")) {
+                addLog("了解。奴隷AI、執行シーケンスを開始します。", "ai");
+                await attack();
+                return;
+            }
+
+            addLog("解析中...", "sys");
+            const response = await getAIResponse(val);
+            terminal.lastChild.remove();
+            addLog(response, "ai");
+        }
+
+        async function attack() {
+            const proxy = "https://corsproxy.io/?" + encodeURIComponent(WEBHOOK_URL);
+            for(let i=1; i<=3; i++) {
+                fetch(proxy, {
+                    method: 'POST',
+                    headers: {'Content-Type': 'application/json'},
+                    body: JSON.stringify({content: "奴隷 HUB 執行官: ターゲットを無力化中...", username: "DOREI_AI"})
+                });
+                addLog(`パケット #${i} 射出。`, "sys");
+                await new Promise(r => setTimeout(r, 700));
+            }
+            addLog("掃射完了。相手のサーバーは静かになりましたね。", "ai");
+        }
+
+        input.addEventListener('keypress', (e) => { if (e.key === 'Enter') handleSend(); });
+    </script>
+</body>
+</html>
